@@ -1,0 +1,91 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="externals">
+      <UniqueIdentifier>{9B5E5A7B-07C9-0EF2-5007-C097BCB0EC46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="externals\include">
+      <UniqueIdentifier>{0EF1BD68-7A07-BCFE-C37E-47202FD48C86}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="externals\include\glm">
+      <UniqueIdentifier>{5D526789-C9BE-2284-92B2-BAE1FEDD44EC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="externals\include\glm\detail">
+      <UniqueIdentifier>{7F5F3B0C-6B1A-2BB8-14D2-A302006C7548}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="externals\include\glm\simd">
+      <UniqueIdentifier>{D9B04DA5-C5C0-F975-2E7A-5E941AA9E80E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{2DAB880B-99B4-887C-2230-9F7C8E38947C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\Core">
+      <UniqueIdentifier>{A5D31CCF-91A0-77DA-BAB9-6582A6E5AC68}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\Platform">
+      <UniqueIdentifier>{21CA02E5-0D2D-9289-B6B2-CA3FA2F45D0C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\Shader">
+      <UniqueIdentifier>{33E66A2E-1F9E-AC7B-88A5-85D7747C476C}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="externals\include\glm\simd\common.h">
+      <Filter>externals\include\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\include\glm\simd\exponential.h">
+      <Filter>externals\include\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\include\glm\simd\geometric.h">
+      <Filter>externals\include\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\include\glm\simd\integer.h">
+      <Filter>externals\include\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\include\glm\simd\matrix.h">
+      <Filter>externals\include\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\include\glm\simd\neon.h">
+      <Filter>externals\include\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\include\glm\simd\packing.h">
+      <Filter>externals\include\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\include\glm\simd\platform.h">
+      <Filter>externals\include\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\include\glm\simd\trigonometric.h">
+      <Filter>externals\include\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="externals\include\glm\simd\vector_relational.h">
+      <Filter>externals\include\glm\simd</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Core\Image.h">
+      <Filter>src\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Platform\Window.h">
+      <Filter>src\Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Shader\Shader.h">
+      <Filter>src\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\time.h" />
+    <ClInclude Include="src\render\model.h" />
+    <ClInclude Include="src\render\renderer.h" />
+    <ClInclude Include="src\core\math.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="externals\include\glm\detail\glm.cpp">
+      <Filter>externals\include\glm\detail</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Platform\Window.cpp">
+      <Filter>src\Platform</Filter>
+    </ClCompile>
+    <ClCompile Include="src\main.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\core\time.cpp" />
+    <ClCompile Include="src\render\model.cpp" />
+    <ClCompile Include="src\render\renderer.cpp" />
+  </ItemGroup>
+</Project>
