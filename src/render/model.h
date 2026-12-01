@@ -2,6 +2,7 @@
 
 #include<vector>
 #include<core/math.h>
+#include<core/assets.h>
 
 class Model {
 public:
@@ -9,17 +10,11 @@ public:
 	Model(const Model& model);
 	~Model() = default;
 
-	const std::vector<vec3> GetVertices() const { return m_Vertices; }
-	const std::vector<uint32_t> GetIndices() const { return m_Indices; }
-
-	size_t GetVerticesCount() const { return m_Vertices.size(); }
-	size_t GetIndicesCount() const { return m_Indices.size(); }
+	const std::shared_ptr<Mesh> GetMesh(int index) const { return m_Meshes[index]; }
+	size_t GetMeshCount() const { return m_Meshes.size(); }
 
 private:
-	std::vector<vec3> m_Vertices;
-	std::vector<vec3> m_Normals;
-	std::vector<vec2> m_UVs;
-	std::vector<uint32_t> m_Indices;
+	std::vector<std::shared_ptr<Mesh>> m_Meshes;
 
 private:
 	void LoadFromObj(const char* filePath);

@@ -1,7 +1,8 @@
 #include"window.h"
+#include<algorithm>
 
-Window::Window(size_t width, size_t height, HINSTANCE hInstance) : frame(0, 0, nullptr) {
-    // Registering window
+Window::Window(size_t width, size_t height, HINSTANCE hInstance) : screenWidth(0), screenHeight(0), screenBuffer(nullptr) {
+    // Create and register WindowClass
     const wchar_t CLASS_NAME[] = L"Renderer Window Class";
 
     WNDCLASSW wc = { };
@@ -15,8 +16,10 @@ Window::Window(size_t width, size_t height, HINSTANCE hInstance) : frame(0, 0, n
     m_hWnd = CreateWindowEx(
         0,
         CLASS_NAME,
+
         // Window text
         L"Renderer",
+
         // Window style
         WS_OVERLAPPEDWINDOW,
 
@@ -29,48 +32,43 @@ Window::Window(size_t width, size_t height, HINSTANCE hInstance) : frame(0, 0, n
         this
     );
 
-    RECT rect;
-    GetClientRect(m_hWnd, &rect);
-    AllocateFrame(rect.right - rect.left, rect.bottom - rect.top);
-
     if (m_hWnd == NULL)
     {
-        // Throw exception and quit.
+        // LATER: Throw exception and quit.
         isRunning = false;
     }
 
-    Window::hInstance = hInstance;
+    // Allocate screen buffer
+    RECT rect;
+    GetClientRect(m_hWnd, &rect);
+    AllocateScreenBuffer(rect.right - rect.left, rect.bottom - rect.top);
 
     ShowWindow(m_hWnd, SW_SHOW);
 
+    Window::hInstance = hInstance;
     isRunning = true;
 }
 Window::~Window() {
+    ReleaseScreenBuffer();
     DestroyWindow(m_hWnd);
 }
 
-void Window::AllocateFrame(int width, int height) {
-    if (frame.width == width && frame.height == height && frame.pixels != nullptr) {
+void Window::AllocateScreenBuffer(int width, int height) {
+    if (screenWidth == width && screenHeight == height && screenBuffer != nullptr) {
         return;
     }
 
     // Free old buffer
-    if (frame.pixels != nullptr) {
-        delete[] frame.pixels;
+    if (screenBuffer != nullptr) {
+        delete[] screenBuffer;
     }
 
     // Allocate new buffer
-    frame = Frame(width, height, new uint8_t[width * height * 4]);
+    screenWidth = width; screenHeight = height;
+    screenBuffer = new uint32_t[width * height];
 
     // Set pixels to black
-    auto pixels = reinterpret_cast<uint32_t*>(frame.pixels);
-    for (size_t y = 0; y < frame.height; y++)
-    {
-        for (size_t x = 0; x < frame.width; x++)
-        {
-            pixels[y * frame.width + x] = 0 << 16 | 0 << 8 | 0;
-        }
-    }
+    std::fill(screenBuffer, screenBuffer + (width * height), 0 << 16 | 0 << 8 | 0);
 
     // Setup bitmap info
     frameBitmapInfo.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
@@ -80,11 +78,17 @@ void Window::AllocateFrame(int width, int height) {
     frameBitmapInfo.bmiHeader.biBitCount = 32;
     frameBitmapInfo.bmiHeader.biCompression = BI_RGB;
 }
+void Window::ReleaseScreenBuffer() {
+    screenWidth = 0; screenHeight = 0;
+    if (screenBuffer != nullptr)
+        delete[] screenBuffer;
+}
 
 void Window::PollEvents() {
     // Process window messages
     MSG msg = { };
 
+    // Loop through messages
     while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
         if (msg.message == WM_QUIT)
             break;
@@ -95,19 +99,27 @@ void Window::PollEvents() {
 }
 
 void Window::UpdateWindow() {
+}
+
+void Window::UpdateScreenPixels(uint32_t* pixels) {
+    // Update back buffer
+    memcpy(screenBuffer, pixels, screenWidth * screenHeight * sizeof(uint32_t));
+
     // Send paint msg
     InvalidateRect(m_hWnd, nullptr, FALSE);
     ::UpdateWindow(m_hWnd);
 }
 
-
 LRESULT CALLBACK Window::WndMessageSetup(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     if (uMsg == WM_CREATE) {
         const CREATESTRUCTW* const pCreate = reinterpret_cast<CREATESTRUCTW*>(lParam);
 
+        // Retrieve Window's class instance points from CREATESTRUCT
         Window* wndPtr = static_cast<Window*>(pCreate->lpCreateParams);
 
+        // Set Window's UserData long pointer to Window class instance
         SetWindowLongPtr(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(wndPtr));
+        // Update window's procedure from WndMessageSetup to WndMessageThunk
         SetWindowLongPtr(hwnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&Window::WndMessageThunk));
 
         return wndPtr->WndHandleMessage(hwnd, uMsg, wParam, lParam);
@@ -116,7 +128,9 @@ LRESULT CALLBACK Window::WndMessageSetup(HWND hwnd, UINT uMsg, WPARAM wParam, LP
     return DefWindowProc(hwnd, uMsg, wParam, lParam);
 }
 LRESULT CALLBACK Window::WndMessageThunk(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
+    // Retrieve Window's class instance points from UserData Window's long pointer
     Window* wndPtr = reinterpret_cast<Window*>(GetWindowLongPtr(hwnd, GWLP_USERDATA));
+    // Call the window's class instance handle message function
     return wndPtr->WndHandleMessage(hwnd, uMsg, wParam, lParam);
 }
 LRESULT CALLBACK Window::WndHandleMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
@@ -127,9 +141,9 @@ LRESULT CALLBACK Window::WndHandleMessage(HWND hwnd, UINT uMsg, WPARAM wParam, L
         HDC hdc = BeginPaint(hwnd, &paint);
 
         StretchDIBits(hdc,
-            0, 0, frame.width, frame.height,
-            0, 0, frame.width, frame.height,
-            frame.pixels,
+            0, 0, screenWidth, screenHeight,
+            0, 0, screenWidth, screenHeight,
+            screenBuffer,
             &frameBitmapInfo, DIB_RGB_COLORS, SRCCOPY
         );
 
@@ -141,7 +155,7 @@ LRESULT CALLBACK Window::WndHandleMessage(HWND hwnd, UINT uMsg, WPARAM wParam, L
         int newWidth = LOWORD(lParam);
         int newHeight = HIWORD(lParam);
 
-        AllocateFrame(newWidth, newHeight);
+        AllocateScreenBuffer(newWidth, newHeight);
     } break;
 
     case WM_CLOSE:

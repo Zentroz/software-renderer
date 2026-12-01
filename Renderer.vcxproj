@@ -109,20 +109,25 @@
     <ClInclude Include="externals\include\glm\simd\trigonometric.h" />
     <ClInclude Include="externals\include\glm\simd\vector_relational.h" />
     <ClInclude Include="src\core\math.h" />
-    <ClInclude Include="src\core\image.h" />
+    <ClInclude Include="src\core\assets.h" />
     <ClInclude Include="src\core\time.h" />
     <ClInclude Include="src\platform\window.h" />
     <ClInclude Include="src\render\model.h" />
     <ClInclude Include="src\render\renderer.h" />
+    <ClInclude Include="src\render\render_functions.h" />
     <ClInclude Include="src\shader\shader.h" />
+    <ClInclude Include="src\world\procedual_world.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="externals\include\glm\detail\glm.cpp" />
+    <ClCompile Include="src\core\assets.cpp" />
     <ClCompile Include="src\core\time.cpp" />
     <ClCompile Include="src\platform\window.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\render\model.cpp" />
     <ClCompile Include="src\render\renderer.cpp" />
+    <ClCompile Include="src\render\render_functions.cpp" />
+    <ClCompile Include="src\world\procedual_world.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

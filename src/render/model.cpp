@@ -6,12 +6,19 @@ Model::Model(const char* filePath) {
 	LoadFromObj(filePath);
 }
 Model::Model(const Model& model) {
-	m_Vertices = model.m_Vertices;
-	m_Indices = model.m_Indices;
+	m_Meshes = model.m_Meshes;
 }
 
 void Model::LoadFromObj(const char* filePath) {
 	std::ifstream file(filePath);
+
+	std::vector<vec3> positions;
+	std::vector<vec3> normals;
+	std::vector<vec2> uvs;
+
+	Mesh* current = nullptr;
+	//std::vector<Vertex> vertices;
+	//std::vector<uint16_t> indices;
 
 	if (!file.is_open()) {
 		// WARNING
@@ -32,35 +39,54 @@ void Model::LoadFromObj(const char* filePath) {
 
 			iss >> vertex.x >> vertex.y >> vertex.z;
 
-			m_Vertices.push_back(vertex);
+			positions.push_back(vertex);
 		}
 		else if (type == "vn") {
 			vec3 normal;
 
 			iss >> normal.x >> normal.y >> normal.z;
 
-			m_Normals.push_back(normal);
+			normals.push_back(normal);
 		}
 		else if (type == "vt") {
 			vec2 uv;
 
 			iss >> uv.x >> uv.y;
 
-			m_UVs.push_back(uv);
+			uvs.push_back(uv);
 		}
 		else if (type == "f") {
-			uint32_t i0;
-			uint32_t i1;
-			uint32_t i2;
+			if (current == nullptr) continue;
 
-			iss >> i0 >> i1 >> i2;
+			uint32_t i[3], uv[3], n[3];
+			char slash;
 
-			i0--;
-			i1--;
-			i2--;
-			m_Indices.push_back(i0);
-			m_Indices.push_back(i1);
-			m_Indices.push_back(i2);
+			for (int j = 0; j < 3; j++) {
+				iss >> i[j] >> slash >> uv[j];
+				//iss >> i[j] >> slash >> uv[j] >> slash >> n[j];
+
+				i[j]--;
+				uv[j]--;
+				//n[j]--;
+			}
+
+			for (int j = 0; j < 3; j++) {
+				Vertex vertex;
+
+				vertex.position = positions[i[j]];
+				vertex.uv = uvs[uv[j]];
+				vertex.color = RGBTOUINT(255, 255, 255);
+				//vertex.normal = normals[n[j]];
+
+				current->vertices.push_back(vertex);
+				current->indices.push_back(static_cast<uint16_t>(current->vertices.size() - 1));
+			}
+		}
+		else if (type == "o") {
+			auto mesh = std::make_shared<Mesh>();
+			current = mesh.get();
+			iss >> mesh->name;
+			m_Meshes.push_back(mesh);
 		}
 	}
 

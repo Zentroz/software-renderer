@@ -2,8 +2,8 @@
 
 #define NOMINMAX
 
+#include<stdint.h>
 #include<Windows.h>
-#include<core/image.h>
 
 class Window {
 public:
@@ -14,10 +14,13 @@ public:
 	HWND GetHWND() const { return m_hWnd; }
 	bool IsRunning() const { return isRunning; }
 
-	Frame GetFrame() { return Frame(frame.width, frame.height, frame.pixels); }
+	size_t GetScreenWidth() const { return screenWidth; }
+	size_t GetScreenHeight() const { return screenHeight; }
 
 	void PollEvents();
 	void UpdateWindow();
+
+	void UpdateScreenPixels(uint32_t* pixels);
 
 private:
 	HWND m_hWnd;
@@ -26,11 +29,14 @@ private:
 	bool isRunning;
 
 	BITMAPINFO frameBitmapInfo = { 0 };
-	Frame frame;
+	
+	size_t screenWidth, screenHeight;
+	uint32_t* screenBuffer;
 
 private:
 	static LRESULT CALLBACK WndMessageSetup(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 	static LRESULT CALLBACK WndMessageThunk(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 	LRESULT CALLBACK WndHandleMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-	void AllocateFrame(int width, int height);
+	void AllocateScreenBuffer(int width, int height);
+	void ReleaseScreenBuffer();
 };
